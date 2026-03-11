@@ -147,7 +147,7 @@ def parse_args():
     parser.add_argument("--temperature", type=float, default=0.0, help="Generation temperature.")
     parser.add_argument("--request_format", type=str, default="auto", choices=("auto", "openai", "legacy"), help="InferRequest message format.")
     parser.add_argument("--system", type=str, default=None, help="Optional system prompt.")
-    parser.add_argument("--official_textpecker_root", type=str, default=None, help="Optional local TextPecker repo root for importing parse_utils_pecker.")
+    parser.add_argument("--official_textpecker_root", type=str, default=None, help="Optional TextPecker path used to import parse_utils_pecker. Accepts either the repo root or eval/TextPecker_eval.")
     parser.add_argument("--output_prefix", type=str, default="textpecker", help="Prefix used for appended score columns.")
     parser.add_argument("--keep_raw_response", default=False, action="store_true", help="Whether to keep prompt/raw response in output metadata.")
     parser.add_argument("--attn_impl", type=str, default=None, help="Optional attn_impl passed to the Swift engine if supported.")
@@ -194,9 +194,9 @@ def prepare_prompt_items(records, args, official_scorer):
             prepared_rows.append((row, None, "Missing image path"))
             continue
         target_text = normalize_optional_str(row.get(args.target_key)) if args.target_key is not None else None
-        raw_box = parse_json_like(row.get(args.box_key)) if args.box_key is not None and args.box_key in row else None
-        box = official_scorer.prepare_box(raw_box) if official_scorer is not None else raw_box
         resolved_image_path = resolve_path(image_value, base_path=args.base_path, metadata_path=args.input_path)
+        raw_box = parse_json_like(row.get(args.box_key)) if args.box_key is not None and args.box_key in row else None
+        box = official_scorer.prepare_box(raw_box, image_path=resolved_image_path) if official_scorer is not None else raw_box
         prompt_items.append(
             {
                 "row": row,

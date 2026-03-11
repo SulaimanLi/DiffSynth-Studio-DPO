@@ -1,16 +1,18 @@
-# DiffSynth-Studio
+# DiffSynth-Studio-DPO
 
-<a href="https://github.com/modelscope/DiffSynth-Studio"><img src=".github/workflows/logo.gif" title="Logo" style="max-width:100%;" width="55" /></a> <a href="https://trendshift.io/repositories/10946" target="_blank"><img src="https://trendshift.io/api/badge/repositories/10946" alt="modelscope%2FDiffSynth-Studio | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a></p>
+<a href="https://github.com/SulaimanLi/DiffSynth-Studio-DPO"><img src=".github/workflows/logo.gif" title="Logo" style="max-width:100%;" width="55" /></a>
 
 [![PyPI](https://img.shields.io/pypi/v/DiffSynth)](https://pypi.org/project/DiffSynth/)
-[![license](https://img.shields.io/github/license/modelscope/DiffSynth-Studio.svg)](https://github.com/modelscope/DiffSynth-Studio/blob/master/LICENSE)
-[![open issues](https://isitmaintained.com/badge/open/modelscope/DiffSynth-Studio.svg)](https://github.com/modelscope/DiffSynth-Studio/issues)
-[![GitHub pull-requests](https://img.shields.io/github/issues-pr/modelscope/DiffSynth-Studio.svg)](https://GitHub.com/modelscope/DiffSynth-Studio/pull/)
-[![GitHub latest commit](https://badgen.net/github/last-commit/modelscope/DiffSynth-Studio)](https://GitHub.com/modelscope/DiffSynth-Studio/commit/)
+[![license](https://img.shields.io/github/license/SulaimanLi/DiffSynth-Studio-DPO.svg)](https://github.com/SulaimanLi/DiffSynth-Studio-DPO/blob/main/LICENSE)
+[![open issues](https://isitmaintained.com/badge/open/SulaimanLi/DiffSynth-Studio-DPO.svg)](https://github.com/SulaimanLi/DiffSynth-Studio-DPO/issues)
+[![GitHub pull-requests](https://img.shields.io/github/issues-pr/SulaimanLi/DiffSynth-Studio-DPO.svg)](https://GitHub.com/SulaimanLi/DiffSynth-Studio-DPO/pull/)
+[![GitHub latest commit](https://badgen.net/github/last-commit/SulaimanLi/DiffSynth-Studio-DPO)](https://GitHub.com/SulaimanLi/DiffSynth-Studio-DPO/commit/)
 
 [切换到中文版](./README_zh.md)
 
 ## Introduction
+
+This repository is a DPO-focused fork of DiffSynth-Studio.
 
 > DiffSynth-Studio Documentation: [中文版](https://diffsynth-studio-doc.readthedocs.io/zh-cn/latest/)、[English version](https://diffsynth-studio-doc.readthedocs.io/en/latest/)
 
@@ -202,8 +204,8 @@ We believe that a well-developed open-source code framework can lower the thresh
 Install from source (recommended):
 
 ```
-git clone https://github.com/modelscope/DiffSynth-Studio.git  
-cd DiffSynth-Studio
+git clone https://github.com/SulaimanLi/DiffSynth-Studio-DPO.git
+cd DiffSynth-Studio-DPO
 pip install -e .
 ```
 

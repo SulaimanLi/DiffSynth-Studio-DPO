@@ -69,13 +69,13 @@ python examples/z_image/model_training/special/text_preference/score_with_textpe
   --model /path/to/TextPecker-model \
   --batch_size 1 \
   --request_format auto \
-  --official_textpecker_root /path/to/TextPecker
+  --official_textpecker_root /path/to/TextPecker/eval/TextPecker_eval
 ```
 
 Important arguments:
 
 * `--model`: local TextPecker model path or model id used by Swift
-* `--official_textpecker_root`: local TextPecker repo root. Use this when you want score parsing to stay aligned with official `parse_utils_pecker`
+* `--official_textpecker_root`: path used to import official `parse_utils_pecker`. You can pass either the TextPecker repo root or `eval/TextPecker_eval`
 * `--request_format auto`: first tries OpenAI-style multimodal `InferRequest`, then falls back to legacy `"<image>prompt"` style
 * `--box_key`: optional field for region-aware scoring
 * `--batch_size`: keep this conservative first; start from `1`
@@ -213,7 +213,7 @@ Use this only when your environment allows serving a local or remote endpoint. I
 
 ### Scores look inconsistent with official TextPecker
 
-Pass `--official_textpecker_root /path/to/TextPecker` so the script imports official `parse_utils_pecker`.
+Pass `--official_textpecker_root /path/to/TextPecker/eval/TextPecker_eval` so the script imports official `parse_utils_pecker`. The current script also accepts the TextPecker repo root and will auto-resolve `eval/TextPecker_eval`.
 
 ### Different candidate sets were mixed together
 
@@ -254,7 +254,7 @@ python examples/z_image/model_training/special/text_preference/score_with_textpe
   --image_key image \
   --target_key target_text \
   --model /path/to/TextPecker-model \
-  --official_textpecker_root /path/to/TextPecker
+  --official_textpecker_root /path/to/TextPecker/eval/TextPecker_eval
 
 # Step 2: run inside the DiffSynth environment
 python examples/z_image/model_training/special/text_preference/build_preference_metadata.py \

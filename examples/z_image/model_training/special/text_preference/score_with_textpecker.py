@@ -1,6 +1,7 @@
 import argparse
 import base64
 import importlib
+import inspect
 import json
 import mimetypes
 import os
@@ -168,33 +169,81 @@ class OpenAICompatibleClient:
 
 class OfficialTextPeckerScorer:
     def __init__(self, repo_root=None):
+        search_roots = []
         if repo_root is not None:
             repo_root = os.path.abspath(repo_root)
-            if repo_root not in sys.path:
-                sys.path.insert(0, repo_root)
-        self.module = importlib.import_module("parse_utils_pecker")
+            search_roots.extend(
+                [
+                    repo_root,
+                    os.path.join(repo_root, "eval", "TextPecker_eval"),
+                    os.path.join(repo_root, "RL", "flow_grpo", "flow_grpo"),
+                ]
+            )
+        else:
+            search_roots.append(None)
+
+        self.module = None
+        import_errors = []
+        for root in search_roots:
+            if root is not None:
+                if not os.path.isdir(root):
+                    continue
+                if root not in sys.path:
+                    sys.path.insert(0, root)
+            try:
+                self.module = importlib.import_module("parse_utils_pecker")
+                break
+            except Exception as e:
+                import_errors.append(f"{root or '<default sys.path>'}: {e}")
+
+        if self.module is None:
+            if repo_root is None:
+                raise ImportError("Failed to import parse_utils_pecker from the current Python path.")
+            raise ImportError(
+                "Failed to import parse_utils_pecker. Tried: "
+                + ", ".join(root for root in search_roots if root is not None)
+                + ". Errors: "
+                + " | ".join(import_errors)
+            )
+
         self.get_score_v2 = getattr(self.module, "get_score_v2", None)
         self.process_box_input = getattr(self.module, "process_box_input", None)
         if self.get_score_v2 is None:
             raise ImportError("parse_utils_pecker.get_score_v2 was not found.")
+        self.score_signature = inspect.signature(self.get_score_v2)
+        self.box_signature = inspect.signature(self.process_box_input) if self.process_box_input is not None else None
 
-    def prepare_box(self, box):
+    def prepare_box(self, box, image_path=None):
         if box is None:
             return None
         if self.process_box_input is None:
             return box
-        return self.process_box_input(box)
+        if self.box_signature is None:
+            return self.process_box_input(box)
+        parameter_count = len(self.box_signature.parameters)
+        if parameter_count <= 1:
+            return self.process_box_input(box)
+        if image_path is None:
+            return box
+        return self.process_box_input(box, image_path)
 
     def score(self, response_text, target_text=None, raw_box=None):
         message_raw = None
         if raw_box is not None or target_text is not None:
             message_raw = {"raw_box": raw_box, "raw_input": target_text}
-        quality_score, semantic_score, full_results = self.get_score_v2(
-            response_text,
-            gt=target_text,
-            message_raw=message_raw,
-            key="all_info",
-        )
+        kwargs = {}
+        parameters = self.score_signature.parameters
+        if "gt" in parameters:
+            kwargs["gt"] = target_text
+        elif "ref_target" in parameters:
+            kwargs["ref_target"] = target_text
+        if "message_raw" in parameters:
+            kwargs["message_raw"] = message_raw
+        if "key" in parameters:
+            kwargs["key"] = "all_info"
+        if "vis_cls" in parameters:
+            kwargs["vis_cls"] = True
+        quality_score, semantic_score, full_results = self.get_score_v2(response_text, **kwargs)
         recognized_text = None
         if isinstance(full_results, dict):
             recognized_text = full_results.get("recognized_text")
@@ -231,10 +280,10 @@ def score_record(
     if image_value is None:
         raise ValueError(f"Missing image path in field `{image_key}`.")
     target_text = normalize_optional_str(row.get(target_key)) if target_key is not None else None
-    raw_box = parse_json_like(row.get(box_key)) if box_key is not None and box_key in row else None
-    box = official_scorer.prepare_box(raw_box) if official_scorer is not None else raw_box
-    prompt = build_prompt(target_text=target_text, box=box)
     resolved_image_path = resolve_path(image_value, base_path=base_path, metadata_path=input_path)
+    raw_box = parse_json_like(row.get(box_key)) if box_key is not None and box_key in row else None
+    box = official_scorer.prepare_box(raw_box, image_path=resolved_image_path) if official_scorer is not None else raw_box
+    prompt = build_prompt(target_text=target_text, box=box)
     response_text, response_json = client.chat(prompt=prompt, image_path=resolved_image_path, max_tokens=max_tokens)
 
     if official_scorer is not None:
@@ -283,7 +332,7 @@ def parse_args():
     parser.add_argument("--max_tokens", type=int, default=2048, help="Max output tokens.")
     parser.add_argument("--repetition_penalty", type=float, default=1.2, help="Repetition penalty forwarded to the server.")
     parser.add_argument("--image_transport", type=str, default="path", choices=("path", "data_url"), help="How to send image content to the server.")
-    parser.add_argument("--official_textpecker_root", type=str, default=None, help="Optional local TextPecker repo root for importing parse_utils_pecker.")
+    parser.add_argument("--official_textpecker_root", type=str, default=None, help="Optional TextPecker path used to import parse_utils_pecker. Accepts either the repo root or eval/TextPecker_eval.")
     parser.add_argument("--output_prefix", type=str, default="textpecker", help="Prefix used for appended score columns.")
     parser.add_argument("--keep_raw_response", default=False, action="store_true", help="Whether to keep prompt/raw response/raw json in output metadata.")
     return parser.parse_args()
